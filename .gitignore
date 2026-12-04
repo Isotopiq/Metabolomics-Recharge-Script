@@ -1,0 +1,83 @@
+# ================================================================
+#  metabolomics-center-operations — DENY BY DEFAULT.
+#
+#  These scripts read the DATASETS LOG and emit Fund Manager names,
+#  e-mail addresses, postal addresses, Recharge IDs and dollar
+#  amounts. Nothing but hand-written source belongs in this repo.
+#  Private visibility is not a substitute for this file.
+#
+#  git semantics relied on here:
+#   - the LAST matching pattern decides the outcome
+#   - `!*/` is load-bearing: it re-admits DIRECTORIES so git
+#     descends into them. Without it `*` kills every dir and no
+#     `!*.ext` below can ever resurrect a file inside one.
+#   - a file inside a directory excluded by a LATER rule can NOT
+#     be re-included (git never descends).
+# ================================================================
+
+# ---- 1. exclude everything, then re-admit directories ----------
+*
+!*/
+
+# ---- 2. allowlist: hand-written source only --------------------
+!*.R
+!*.r
+!*.Rmd
+!*.rmd
+!*.py
+!*.sh
+!Dockerfile
+!.dockerignore
+!*.md
+!.gitignore
+
+# ================================================================
+#  Everything below RE-EXCLUDES. Order matters: these win.
+# ================================================================
+
+# ---- 3. the data / output rule this repo exists to enforce -----
+# Generated recharge reports carry fund-manager contact details and
+# dollar amounts. Downloaded DATASETS LOG copies carry every column.
+# No-ops today under deny-by-default; kept as guardrails in case the
+# allowlist above is ever widened.
+*.csv
+*.xls*
+*.doc*
+*.json
+*.rds
+*.rda
+*.zip
+*.gz
+
+# Approved built-in defaults for the recharge website. These are intentionally
+# narrow exceptions; all other spreadsheet files remain blocked.
+!default_templates/recharge_template.xlsx
+!default_templates/bulk_template.xlsx
+
+# ---- 4. R / editor / OS state ----------------------------------
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rproj.user/
+.DS_Store
+~$*
+*.log
+
+# ---- 5. browser interface source (code only) -------------------
+!web/package.json
+!web/pnpm-lock.yaml
+!web/index.html
+!web/tsconfig.json
+!web/tsconfig.node.json
+!web/vite.config.ts
+!web/.env.example
+!web/src/
+!web/src/*.ts
+!web/src/*.tsx
+!web/src/*.css
+web/node_modules/
+web/dist/
+web/.env
+.Renviron
+*.json.key
