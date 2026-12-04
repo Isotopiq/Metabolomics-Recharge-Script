@@ -51,10 +51,40 @@ Use these settings:
 6. **Deploy:** use **Force Rebuild** for the first corrected deployment so an
    older cached image without `plumber` cannot be reused.
 
+Do not add a `docker-compose.yml` at the repository root when deploying as an
+App service. EasyPanel checks the repository out as the build path and writes
+its own `docker-compose.yml` (one service, named `app`) there; a repository file
+with that name replaces it, EasyPanel's override then only adds labels and the
+environment to a service that no longer has an image or a build section, and the
+deploy stops with:
+
+```text
+service "app" has neither an image nor a build context specified: invalid compose project
+```
+
 The Docker build now verifies that every required R package, including
 `plumber`, was installed. A missing package therefore fails the build instead
 of producing a container that crashes only after deployment. The container
 also reports health through `/api/health`.
+
+### Compose service instead of an App service
+
+The repository also ships `docker-compose.easypanel.yml` for a **Compose**
+service. To use it, create **one Compose service**:
+
+1. **Source:** Git, repository and branch as above.
+2. **Build path:** `/`.
+3. **Docker Compose File:** `docker-compose.easypanel.yml` (the name keeps it
+   from colliding with EasyPanel's own `docker-compose.yml`).
+4. **Environment:** the optional values from `.env.example`; leave them blank
+   unless the DATASETS LOG is private. Compose interpolates `.env` values, so a
+   literal `$` must be written as `$$`.
+5. **Domain:** internal service `web`, target port `5602`, protocol HTTP.
+6. **Storage:** the compose file mounts the `templates` volume at
+   `/data/templates`; no separate volume setting is needed.
+
+Deploying that file through an **App** service does not work: an App service
+always uses its own generated compose file.
 
 ### Private Excel templates
 

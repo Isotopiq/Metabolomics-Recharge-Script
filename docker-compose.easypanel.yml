@@ -1,12 +1,20 @@
-# EasyPanel: New Service -> Compose -> Git
+# EasyPanel Compose service: New Service -> Compose -> Git with
 #   Build Path          /
-#   Docker Compose File docker-compose.yml
+#   Docker Compose File docker-compose.easypanel.yml
 #   Environment         values go to .env in the build path (.env.example is
 #                       imported automatically when no .env exists)
 #
+# This file is deliberately NOT named docker-compose.yml. An EasyPanel App
+# service checks the repository out as its build path and writes its own
+# docker-compose.yml there (one service, named `app`). A repository file with
+# that name replaces it, EasyPanel's override then only adds labels and the
+# environment to a service that no longer has an image or a build section, and
+# the deploy stops with:
+#   service "app" has neither an image nor a build context specified
+#
 # One container: Plumber serves the compiled React page at / and the API at
-# /api. In EasyPanel, attach the domain to the `web` service with target port
-# 5602 and internal protocol HTTP; TLS is terminated by EasyPanel's proxy.
+# /api. Attach the domain to the `web` service with target port 5602 and
+# internal protocol HTTP; TLS is terminated by EasyPanel's proxy.
 #
 # No `ports` and no `container_name`: EasyPanel reports both as conflicting
 # with other services on the same server, and its Domains tab handles routing.

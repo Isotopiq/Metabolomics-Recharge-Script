@@ -28,7 +28,7 @@
 !*.sh
 !Dockerfile
 !.dockerignore
-!docker-compose.yml
+!docker-compose.easypanel.yml
 !.env.example
 !*.md
 !.gitignore
