@@ -1,0 +1,44 @@
+# EasyPanel: New Service -> Compose -> Git
+#   Build Path          /
+#   Docker Compose File docker-compose.yml
+#   Environment         values go to .env in the build path (.env.example is
+#                       imported automatically when no .env exists)
+#
+# One container: Plumber serves the compiled React page at / and the API at
+# /api. In EasyPanel, attach the domain to the `web` service with target port
+# 5602 and internal protocol HTTP; TLS is terminated by EasyPanel's proxy.
+#
+# No `ports` and no `container_name`: EasyPanel reports both as conflicting
+# with other services on the same server, and its Domains tab handles routing.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "5602"
+    environment:
+      PORT: "5602"
+      HOST: "0.0.0.0"
+      TEMPLATE_DIR: /data/templates
+      DEFAULT_TEMPLATE_DIR: /app/default_templates
+      # Optional. Read a private DATASETS LOG as the service account; leave
+      # blank to use the public CSV export of the sheet. JSON must be a single
+      # line. GOOGLE_SERVICE_ACCOUNT_FILE requires mounting the key file.
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${GOOGLE_SERVICE_ACCOUNT_JSON:-}
+      GOOGLE_SERVICE_ACCOUNT_FILE: ${GOOGLE_SERVICE_ACCOUNT_FILE:-}
+    volumes:
+      # Uploaded template replacements survive redeploys. The built-in
+      # defaults stay in the image under /app/default_templates.
+      - templates:/data/templates
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:5602/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  templates:
