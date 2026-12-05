@@ -1,16 +1,25 @@
 .downloads {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .template-uploads {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .template-uploads .file-box { min-height: 58px; }
+
+/* Template file names have no spaces (Recharge_Bulk_Import-Metabolomics_…),
+   so they set a minimum content width wider than the control panel and push
+   the Year field, the template boxes and the submit button out of the card.
+   Let the names break so the column can never exceed the panel. */
+.controls { min-width: 0; }
+.file-box,
+.file-box span { min-width: 0; }
+.file-box span { overflow-wrap: anywhere; }
 
 .download.secondary { background: #176b4c; }
 .download.secondary:hover { background: #11583e; }
